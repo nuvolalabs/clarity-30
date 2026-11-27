@@ -28,9 +28,28 @@ export default defineConfig({
         ]
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,ico,webmanifest}'],
-        navigateFallback: '/index.html',
-        navigateFallbackDenylist: [/^\/api\//]
+        // Never precache index.html. A precached HTML shell from build N points at
+        // build N's hashed bundle; once a new build ships, that shell requests a
+        // dead filename and the app cannot boot (blank page). Hashed assets are the
+        // only safe thing to precache.
+        globPatterns: ['**/*.{js,css,svg,png,ico,webmanifest}'],
+        cleanupOutdatedCaches: true,
+        clientsClaim: true,
+        skipWaiting: true,
+        navigateFallback: null,
+        runtimeCaching: [
+          {
+            // Navigations (extension-less paths only — never /assets/*.js): fresh
+            // from the network when online, cached copy only when offline.
+            urlPattern: /\/[^.]*$/,
+            handler: 'NetworkFirst',
+            options: {
+              cacheName: 'clarity30-html',
+              networkTimeoutSeconds: 3,
+              expiration: { maxEntries: 8 }
+            }
+          }
+        ]
       }
     })
   ]
